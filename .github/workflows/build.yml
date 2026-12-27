@@ -34,7 +34,12 @@ jobs:
         working-directory: rust
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
-        run: cargo ndk -t arm64-v8a -o ./dist build --release
+        # KHÔNG dùng "-o ./dist": đó là tính năng copy artifact của
+        # cargo-ndk vốn chỉ hiểu cdylib/staticlib (thư viện .so cho JNI).
+        # a15_anim là một binary CLI thuần ([[bin]] trong Cargo.toml), nên
+        # bỏ "-o" đi để cargo-ndk chỉ lo cấu hình linker/NDK rồi build bình
+        # thường; file ra nằm ở target/aarch64-linux-android/release/.
+        run: cargo ndk -t arm64-v8a build --release
 
       - name: Đóng gói thành module flash được
         run: |
@@ -46,7 +51,7 @@ jobs:
           cp module/service.sh "$OUT/"
           cp module/action.sh "$OUT/"
           cp module/uninstall.sh "$OUT/"
-          cp rust/dist/arm64-v8a/a15_anim "$OUT/a15_anim"
+          cp rust/target/aarch64-linux-android/release/a15_anim "$OUT/a15_anim"
           chmod 755 "$OUT/a15_anim" "$OUT"/*.sh
           ( cd "$OUT" && zip -r "../a15_anim-module.zip" . )
 
