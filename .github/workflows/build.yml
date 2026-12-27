@@ -53,10 +53,15 @@ jobs:
           cp module/uninstall.sh "$OUT/"
           cp rust/target/aarch64-linux-android/release/a15_anim "$OUT/a15_anim"
           chmod 755 "$OUT/a15_anim" "$OUT"/*.sh
-          ( cd "$OUT" && zip -r "../a15_anim-module.zip" . )
+          # KHÔNG tự "zip" ở đây nữa — actions/upload-artifact bên dưới sẽ
+          # tự nén "module-build/" thành đúng MỘT lớp zip khi bạn tải về.
+          # (Nếu mình nén sẵn một .zip rồi đưa cho upload-artifact, nó sẽ
+          # nén thêm một lớp nữa bọc ngoài -> tải về bị "zip chứa zip",
+          # Manager không thấy module.prop ở gốc -> lỗi "file not found in
+          # archive" y như lần trước.)
 
       - name: Upload module (tải ở tab Actions -> lần chạy này -> Artifacts)
         uses: actions/upload-artifact@v4
         with:
           name: a15_anim-module
-          path: a15_anim-module.zip
+          path: module-build/
