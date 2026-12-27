@@ -1,0 +1,57 @@
+name: Build a15_anim module
+
+# Sandbox soạn thảo mã nguồn này không có mạng tới NDK của Google nên
+# KHÔNG tự cross-compile được — workflow này chạy trên máy chủ của GitHub
+# (có mạng đầy đủ) để làm việc đó thay bạn. Mình chưa chạy thử pipeline
+# này; nếu lỗi, mở tab Actions trên GitHub để xem log chi tiết.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài Rust + target Android
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cài cargo-ndk
+        run: cargo install cargo-ndk
+
+      - name: Cài Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+
+      - name: Build binary release (arm64-v8a)
+        working-directory: rust
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: cargo ndk -t arm64-v8a -o ./dist build --release
+
+      - name: Đóng gói thành module flash được
+        run: |
+          set -e
+          OUT="$(pwd)/module-build"
+          rm -rf "$OUT" && mkdir -p "$OUT"
+          cp module/module.prop "$OUT/"
+          cp module/customize.sh "$OUT/"
+          cp module/service.sh "$OUT/"
+          cp module/action.sh "$OUT/"
+          cp module/uninstall.sh "$OUT/"
+          cp rust/dist/arm64-v8a/a15_anim "$OUT/a15_anim"
+          chmod 755 "$OUT/a15_anim" "$OUT"/*.sh
+          ( cd "$OUT" && zip -r "../a15_anim-module.zip" . )
+
+      - name: Upload module (tải ở tab Actions -> lần chạy này -> Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: a15_anim-module
+          path: a15_anim-module.zip

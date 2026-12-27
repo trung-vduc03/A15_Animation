@@ -1,0 +1,24 @@
+[package]
+name = "a15_anim"
+version = "0.1.0"
+edition = "2021"
+# Binary chỉ nhắm aarch64-linux-android (Galaxy A15 4G là arm64 thuần,
+# không có biến thể 32-bit cần hỗ trợ).
+
+[[bin]]
+name = "a15_anim"
+path = "src/main.rs"
+
+[dependencies]
+# Không dùng clap để giữ binary nhẹ nhất có thể (tự parse argv trong main.rs).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"   # ưu tiên kích thước
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"   # không cần unwinding, binary nhỏ hơn; mọi lỗi được xử lý bằng Result,
+                   # không dựa vào catch_unwind ở bất kỳ đâu trong code.

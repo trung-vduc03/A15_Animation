@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.a15anim.hook">
+
+    <!--
+      Module này KHÔNG xin bất kỳ permission nào (không cần, vì chỉ hook
+      trong tiến trình SystemUI/Launcher đã có sẵn quyền hệ thống).
+      Quan trọng: việc giới hạn phạm vi hook thực sự nằm ở mục "Scope" trong
+      app quản lý LSPosed — PHẢI chỉ tick đúng hai app:
+        - com.android.systemui
+        - com.sec.android.app.launcher
+      Mã trong HookEntry.kt có thêm một lớp chặn phòng hờ (guard clause) nếu
+      lỡ bật nhầm scope rộng hơn, nhưng đó chỉ là lớp bảo vệ thứ hai, không
+      thay thế việc chọn scope đúng trong Manager.
+    -->
+    <application android:label="A15 Anim Companion" android:hasCode="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposedminversion" android:value="93" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="Hook tối giản cho SystemUI/One UI Home: interpolator mượt + cầu nối cờ blur từ a15_anim. Không hook ứng dụng khác." />
+    </application>
+</manifest>

@@ -1,0 +1,6 @@
+id=a15_anim
+name=A15 Anim (Rust)
+version=v0.1.0
+versionCode=1
+author=custom
+description=Animation/rendering tuning cho Galaxy A15 4G (Helio G99). Thiết kế để không đụng node của Encore Tweaks và A15 Cool Companion.
